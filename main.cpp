@@ -5,13 +5,13 @@
 #include <cmath>
 
 int main() {
-    int n = 200;
-    int N = 40;
-    int steps = 600;
+    int n = 800;
+    int N = 400;
+    int steps = 1000;
     double dx = c0/N/f;
-    Grid1D grid(n, 1.0, dx);
+    Grid1D grid(n, 0.4, dx);
     const double delta = 5.0 * dx; //скин-слой
-    const double sigma = 1.0 / (PI * f * mu0 * delta * delta);
+    const double sigma = 1.127;
     grid.material(j_m, n, sigma);
     std::ofstream out("out.txt");
     double T = 1/f;
@@ -34,6 +34,14 @@ int main() {
         }
         i++;
     }
+    std::ofstream config("config.txt");
+
+    config << N << "\n";
+    config << f << "\n";
+    config << c0 << "\n";
+    config << j_m << "\n";
+
+    config.close();
     return 0;
 }
 
