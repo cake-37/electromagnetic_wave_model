@@ -5,6 +5,13 @@
 #include <vector>
 #include "constants.h"
 
+//класс для подсчета энергии
+struct Energy {
+    double W_vac = 0.0;
+    double W_metal = 0.0;
+    double step_heat = 0.0;
+};
+
 class Grid1D {
     std::vector<double> arr_E;
     std::vector<double> arr_H;
@@ -127,6 +134,45 @@ public:
 
         double slope = (count * sum_xy - sum_x * sum_y) / denom;
         return (slope < 0.0) ? (-1.0 / slope) : 0.0;
+    }
+
+    // Расчет коэффициента отражения |R|
+    double calc_reflection(int src_pos, int j_m) const {
+        
+        int start = src_pos + 15;
+        int end = j_m - 15;
+
+        if (end <= start) return 0.0;
+
+        double E_max = 0.0;
+        double E_min = 1e30;
+
+        for (int j = start; j < end; j++) {
+            if (max_E[j] > E_max) E_max = max_E[j];
+            if (max_E[j] < E_min) E_min = max_E[j];
+        }
+
+        if (E_max + E_min < 1e-12) return 0.0;
+        return (E_max - E_min) / (E_max + E_min);
+    }
+
+    // расчет энергии в вакууме и металле, а также джоулевых потерь за один шаг dt
+    Energy calc_energy(int src_pos, int j_m, int pml_size, double sigma) const {
+        Energy stats;
+        int n = static_cast<int>(arr_E.size());
+
+        // энергия в вакууме 
+        for (int j = src_pos + 1; j < j_m; j++) {
+            stats.W_vac += 0.5 * (eps0 * arr_E[j] * arr_E[j] + mu0 * arr_H[j] * arr_H[j]) * dx;
+        }
+
+        // энергия и джоулевы потери за один шаг dt внутри металла
+        for (int j = j_m; j < n - pml_size; j++) {
+            stats.W_metal += 0.5 * (eps * eps0 * arr_E[j] * arr_E[j] + mu0 * arr_H[j] * arr_H[j]) * dx;
+            stats.step_heat += sigma * arr_E[j] * arr_E[j] * dx * dt;
+        }
+
+        return stats;
     }
 
 

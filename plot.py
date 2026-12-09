@@ -10,11 +10,14 @@ E = data[:, 0::2]
 H = data[:, 1::2]
 
 
-N, n, f, c0, j_metal, delta, delta_num, end = np.loadtxt("config.txt")
+N, n, f, c0, j_metal, delta, delta_num, end, E0, pml_size, src_pos = np.loadtxt("config.txt")
 N = int(N)
 n = int(n)
 j_metal = int(j_metal)
 end = int(end)
+E0 = np.double(E0)
+pml_size = int(pml_size)
+src_pos = int(src_pos)
 
 dx = c0 / f / N
 
@@ -41,8 +44,8 @@ lineH, = axH.plot(Hx, H[0])
 axE.axvline(j_metal * dx, color="r", ls="--")
 axH.axvline(j_metal * dx, color="r", ls="--")
 
-axE.set_ylim(-100, 100)
-axH.set_ylim(-100 / 377, 100 / 377)
+axE.set_ylim(-2*E0, 2*E0)
+axH.set_ylim(-2*E0 / 377, 2*E0 / 377)
 
 axE.set_ylabel("E, В/м")
 axH.set_ylabel("H, А/м")
@@ -59,8 +62,6 @@ def update(k):
 
     return lineE, lineH
 
-pml_size = 40 
-src_pos = 45
 
 axE.plot(
     Ex[j_metal:end],
