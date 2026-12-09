@@ -8,6 +8,7 @@
 class Grid1D {
     std::vector<double> arr_E;
     std::vector<double> arr_H;
+    std::vector<double> max_E;
     std::vector<double> c1, c2; // коэффициенты для E
     std::vector<double> d1, d2; // коэффициенты для H
 
@@ -19,6 +20,7 @@ public:
     Grid1D(int n, double S_, double dx_)
         : arr_E(n, 0.0),
         arr_H(n, 0.0),
+        max_E(n, 0.0),
         c1(n, 1.0),
         c2(n, 0.0),
         d1(n, 1.0),
@@ -88,9 +90,50 @@ public:
         arr_E[pos] += E_val;
     }
 
+    //вычисляем максимальное значение E в каждой точке сетки для построения огибающей кривой
+    void calc_max_E() {
+        for (size_t j = 0; j < arr_E.size(); j++) {
+            double abs_val = std::abs(arr_E[j]);
+            if (abs_val > max_E[j]) {
+                max_E[j] = abs_val;
+            }
+        }
+    }
+
+    // линейная аппроксимация огибающей кривой для вычисления скин-слоя
+    double calc_skin_depth(int j_m, int pml_size, double delta_cells) const {
+        double sum_x = 0.0, sum_y = 0.0, sum_xy = 0.0, sum_xx = 0.0;
+        int count = 0;
+
+        int n = static_cast<int>(arr_E.size());
+        int fit_end = std::min(n - pml_size - 3, j_m + static_cast<int>(3.0 * delta_cells));
+
+        for (int j = j_m; j < fit_end; j++) {
+            if (max_E[j] > 1e-9) {
+                double x = (j - j_m) * dx;
+                double y = std::log(max_E[j]);
+                sum_x += x;
+                sum_y += y;
+                sum_xy += x * y;
+                sum_xx += x * x;
+                count++;
+            }
+        }
+
+        if (count < 2) return 0.0;
+
+        double denom = count * sum_xx - sum_x * sum_x;
+        if (std::abs(denom) < 1e-24) return 0.0;
+
+        double slope = (count * sum_xy - sum_x * sum_y) / denom;
+        return (slope < 0.0) ? (-1.0 / slope) : 0.0;
+    }
+
+
     const std::vector<double>& E() const { return arr_E; }
     const std::vector<double>& H() const { return arr_H; }
     double dT() const { return dt; }
+    const std::vector<double>& envelope() const { return max_E; }
 };
 
 

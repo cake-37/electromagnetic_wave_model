@@ -1,4 +1,3 @@
-
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -11,17 +10,23 @@ E = data[:, 0::2]
 H = data[:, 1::2]
 
 
-N, f, c0, j_metal = np.loadtxt("config.txt")
+N, f, c0, j_metal, delta, delta_num, end = np.loadtxt("config.txt")
 N = int(N)
 j_metal = int(j_metal)
+end = int(end)
 
 dx = c0 / f / N
 
-
+env = np.loadtxt("envelope.txt")
 
 Ex = np.arange(E.shape[1]) * dx
 Hx = (np.arange(H.shape[1]) + 0.5) * dx
 
+x_tan_end = min(j_metal*dx + delta_num, end *dx)
+x_m = j_metal * dx
+E_surf = env[j_metal]
+x_tan = np.linspace(x_m, x_tan_end, 50)
+y_tan = E_surf * (1.0 - (x_tan - x_m) / delta_num)
 
 fig, (axE, axH) = plt.subplots(
     2, 1,
@@ -56,6 +61,18 @@ def update(k):
 pml_size = 40 
 src_pos = 45
 
+axE.plot(
+    Ex[j_metal:end],
+    env[j_metal:end],
+    color="#333333",
+    linestyle="--",
+    lw=1.4,
+    alpha=0.75,
+    label="Огибающая",
+    zorder=4,
+)
+axE.plot(x_tan, y_tan, color="red", lw=2.2, linestyle="--", label="Касательная")
+
 #выделение PML и позиции источника
 for ax in (axE, axH):
     ax.axvspan(0, pml_size * dx, color='gray', alpha=0.2, label='PML')
@@ -70,5 +87,6 @@ ani = FuncAnimation(
     blit=False
 )
 
+axE.legend(loc="upper right")
 plt.tight_layout()
 plt.show()
