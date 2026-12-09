@@ -28,6 +28,11 @@ int main() {
 
     int i = 0;
     double t = 0.0;
+    
+    //вычисление энергии в вакууме и в металле
+    std::ofstream energy_out("energy.txt");
+    double total_heat = 0.0;
+
 
     while (i < steps) {
         t += grid.dT();
@@ -38,15 +43,34 @@ int main() {
             grid.calc_max_E();
         }
 
+        double W_vac = 0.0;
+        double W_metal = 0.0;
+        double step_heat = 0.0;
+
+        //вычисление энергии в вакууме
+        for (int j = src_pos + 1; j < j_m; j++) {
+            W_vac += 0.5 * (eps0 * grid.E()[j] * grid.E()[j] + mu0 * grid.H()[j] * grid.H()[j]) * dx;
+        }
+
+        //тепловые потери в металле
+        for (int j = j_m; j < n - pml_size; j++) {
+            W_metal += 0.5 * (eps * eps0 * grid.E()[j] * grid.E()[j] + mu0 * grid.H()[j] * grid.H()[j]) * dx;
+            step_heat += sigma * grid.E()[j] * grid.E()[j] * dx * grid.dT();
+        }
+        total_heat += step_heat;
 
         if (i % 5 == 0) {
             for (int j = 0; j < n - 2; j++) {
                 out << grid.E()[j] << ", " << grid.H()[j] << " ";
             }
             out << "\n";
+            energy_out << t << " " << W_vac << " " << W_metal << " " << total_heat << " " << step_heat / (5 * grid.dT()) << "\n";
         }
         i++;
     }
+
+    energy_out.close();
+    out.close();
     //сравнение теоретического и численного значений скин-слоя
     double delta_num = grid.calc_skin_depth(j_m, pml_size, delta / dx);
     double error_pct = std::abs(delta_num - delta) / delta * 100.0;
@@ -64,6 +88,7 @@ int main() {
 
     std::ofstream config("config.txt");
     config << N << "\n";
+    config << n << "\n";
     config << f << "\n";
     config << c0 << "\n";
     config << j_m << "\n";

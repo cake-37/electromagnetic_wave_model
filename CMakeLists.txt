@@ -12,10 +12,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_target(run
     COMMAND $<TARGET_FILE:main>
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/plot.py
-
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/energy_graph.py
     DEPENDS main
-
-    COMMENT "Running simulation and plotting"
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )

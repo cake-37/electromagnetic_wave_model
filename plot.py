@@ -10,8 +10,9 @@ E = data[:, 0::2]
 H = data[:, 1::2]
 
 
-N, f, c0, j_metal, delta, delta_num, end = np.loadtxt("config.txt")
+N, n, f, c0, j_metal, delta, delta_num, end = np.loadtxt("config.txt")
 N = int(N)
+n = int(n)
 j_metal = int(j_metal)
 end = int(end)
 
@@ -76,7 +77,7 @@ axE.plot(x_tan, y_tan, color="red", lw=2.2, linestyle="--", label="Касате�
 #выделение PML и позиции источника
 for ax in (axE, axH):
     ax.axvspan(0, pml_size * dx, color='gray', alpha=0.2, label='PML')
-    ax.axvspan((N - pml_size) * dx, N * dx, color='gray', alpha=0.2)
+    ax.axvspan((n - pml_size) * dx, n * dx, color='gray', alpha=0.2)
     ax.axvline(src_pos * dx, color='green', linestyle=':', label='Источник')
 
 ani = FuncAnimation(
