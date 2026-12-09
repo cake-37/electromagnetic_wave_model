@@ -10,6 +10,6 @@ inline constexpr double PI = 3.14159265358979323846;
 inline constexpr double f  = 1e9;  
 inline constexpr double eps = 1.0;
 inline constexpr double mu  = 1.0;
-inline constexpr double j_m  = 150;
+inline constexpr double j_m  = 500;
 
 #endif

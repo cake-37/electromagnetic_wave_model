@@ -17,7 +17,7 @@ j_metal = int(j_metal)
 
 dx = c0 / f / N
 
-j_metal = 150
+
 
 Ex = np.arange(E.shape[1]) * dx
 Hx = (np.arange(H.shape[1]) + 0.5) * dx
@@ -35,8 +35,8 @@ lineH, = axH.plot(Hx, H[0])
 axE.axvline(j_metal * dx, color="r", ls="--")
 axH.axvline(j_metal * dx, color="r", ls="--")
 
-axE.set_ylim(-1.2, 1.2)
-axH.set_ylim(-1.2 / 377, 1.2 / 377)
+axE.set_ylim(-100, 100)
+axH.set_ylim(-100 / 377, 100 / 377)
 
 axE.set_ylabel("E, В/м")
 axH.set_ylabel("H, А/м")
@@ -52,6 +52,15 @@ def update(k):
     axE.set_title(f"Шаг времени: {k}")
 
     return lineE, lineH
+
+pml_size = 40 
+src_pos = 45
+
+#выделение PML и позиции источника
+for ax in (axE, axH):
+    ax.axvspan(0, pml_size * dx, color='gray', alpha=0.2, label='PML')
+    ax.axvspan((N - pml_size) * dx, N * dx, color='gray', alpha=0.2)
+    ax.axvline(src_pos * dx, color='green', linestyle=':', label='Источник')
 
 ani = FuncAnimation(
     fig,
